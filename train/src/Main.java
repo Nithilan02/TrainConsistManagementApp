@@ -1,16 +1,32 @@
 import java.util.*;
-import java.util.stream.*;
 
 public class Main {
+
+    // CUSTOM EXCEPTION
+    static class InvalidCapacityException extends Exception {
+        public InvalidCapacityException(String message) {
+            super(message);
+        }
+    }
 
     // Coach Class
     static class Coach {
         private String coachId;
         private int capacity;
 
-        public Coach(String coachId, int capacity) {
+        public Coach(String coachId, int capacity) throws InvalidCapacityException {
+
+            if (capacity <= 0) {
+                throw new InvalidCapacityException(
+                        "Invalid capacity for Coach " + coachId + ": " + capacity);
+            }
+
             this.coachId = coachId;
             this.capacity = capacity;
+        }
+
+        public String getCoachId() {
+            return coachId;
         }
 
         public int getCapacity() {
@@ -18,49 +34,49 @@ public class Main {
         }
     }
 
-    public static void main(String[] args) {
+    // Train Class
+    static class Train {
+        private List<Coach> coaches = new ArrayList<>();
 
-        List<Coach> coaches = new ArrayList<>();
-
-        // CREATE LARGE DATASET
-        for (int i = 1; i <= 100000; i++) {
-            coaches.add(new Coach("BG" + i, (i % 100) + 50));
-        }
-
-        // =======================
-        // LOOP APPROACH
-        // =======================
-        long startLoop = System.nanoTime();
-
-        int countLoop = 0;
-        for (Coach c : coaches) {
-            if (c.getCapacity() >= 100) {
-                countLoop++;
+        public void addCoach(String coachId, int capacity) {
+            try {
+                Coach coach = new Coach(coachId, capacity);
+                coaches.add(coach);
+                System.out.println("Coach added: " + coachId +
+                        " | Capacity: " + capacity);
+            } catch (InvalidCapacityException e) {
+                System.out.println("❌ ERROR: " + e.getMessage());
             }
         }
 
-        long endLoop = System.nanoTime();
-        long loopTime = endLoop - startLoop;
+        public void displayCoaches() {
+            System.out.println("\n===== VALID COACHES =====");
 
-        // =======================
-        // STREAM APPROACH
-        // =======================
-        long startStream = System.nanoTime();
+            for (Coach c : coaches) {
+                System.out.println("Coach ID: " + c.getCoachId() +
+                        ", Capacity: " + c.getCapacity());
+            }
+        }
+    }
 
-        long countStream = coaches.stream()
-                .filter(c -> c.getCapacity() >= 100)
-                .count();
+    // MAIN METHOD
+    public static void main(String[] args) {
 
-        long endStream = System.nanoTime();
-        long streamTime = endStream - startStream;
+        Train train = new Train();
 
-        // =======================
-        // RESULTS
-        // =======================
-        System.out.println("Loop Count: " + countLoop);
-        System.out.println("Stream Count: " + countStream);
+        // VALID
+        train.addCoach("BG301", 72);
 
-        System.out.println("\nLoop Time (ns): " + loopTime);
-        System.out.println("Stream Time (ns): " + streamTime);
+        // INVALID (zero)
+        train.addCoach("BG302", 0);
+
+        // INVALID (negative)
+        train.addCoach("BG303", -10);
+
+        // VALID
+        train.addCoach("BG304", 50);
+
+        // DISPLAY
+        train.displayCoaches();
     }
 }
