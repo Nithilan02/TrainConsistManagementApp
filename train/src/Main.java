@@ -31,17 +31,33 @@ public class Main {
             coaches.add(coach);
         }
 
-        // LINEAR SEARCH
-        public void searchCoachById(String targetId) {
+        // SORT BY ID (REQUIRED FOR BINARY SEARCH)
+        public void sortById() {
+            Collections.sort(coaches, Comparator.comparing(Coach::getCoachId));
+        }
 
-            System.out.println("\nSearching for Coach ID: " + targetId);
+        // BINARY SEARCH
+        public void binarySearchCoach(String targetId) {
 
-            for (Coach c : coaches) {
-                if (c.getCoachId().equals(targetId)) {
+            int left = 0;
+            int right = coaches.size() - 1;
+
+            while (left <= right) {
+
+                int mid = (left + right) / 2;
+                String midId = coaches.get(mid).getCoachId();
+
+                if (midId.equals(targetId)) {
                     System.out.println("✅ Coach Found!");
-                    System.out.println("Coach ID: " + c.getCoachId());
-                    System.out.println("Type: " + c.getType());
+                    System.out.println("Coach ID: " + midId);
+                    System.out.println("Type: " + coaches.get(mid).getType());
                     return;
+                }
+
+                if (midId.compareTo(targetId) < 0) {
+                    left = mid + 1;
+                } else {
+                    right = mid - 1;
                 }
             }
 
@@ -54,15 +70,21 @@ public class Main {
 
         Train train = new Train();
 
-        // ADD COACHES
-        train.addCoach(new Coach("BG701", "Sleeper"));
-        train.addCoach(new Coach("BG702", "AC"));
+        // ADD COACHES (UNSORTED)
+        train.addCoach(new Coach("BG705", "Sleeper"));
+        train.addCoach(new Coach("BG701", "AC"));
         train.addCoach(new Coach("BG703", "General"));
+        train.addCoach(new Coach("BG702", "FirstClass"));
+
+        // SORT FIRST
+        train.sortById();
 
         // SEARCH (existing)
-        train.searchCoachById("BG702");
+        System.out.println("\nSearching BG703:");
+        train.binarySearchCoach("BG703");
 
         // SEARCH (not existing)
-        train.searchCoachById("BG999");
+        System.out.println("\nSearching BG999:");
+        train.binarySearchCoach("BG999");
     }
 }
