@@ -5,19 +5,15 @@ public class Main {
     // Coach Class
     static class Coach {
         private String coachId;
-        private int capacity;
+        private String type;
 
-        public Coach(String coachId, int capacity) {
+        public Coach(String coachId, String type) {
             this.coachId = coachId;
-            this.capacity = capacity;
+            this.type = type;
         }
 
-        public String getCoachId() {
-            return coachId;
-        }
-
-        public int getCapacity() {
-            return capacity;
+        public String getType() {
+            return type;
         }
     }
 
@@ -31,33 +27,23 @@ public class Main {
             coaches.add(coach);
         }
 
-        // BUBBLE SORT (ASCENDING)
-        public void sortByCapacityBubble() {
+        // SORT TYPES USING Arrays.sort()
+        public void sortBogieTypes() {
 
-            int n = coaches.size();
+            // Step 1: Extract types into array
+            String[] types = new String[coaches.size()];
 
-            for (int i = 0; i < n - 1; i++) {
-
-                for (int j = 0; j < n - i - 1; j++) {
-
-                    if (coaches.get(j).getCapacity() > coaches.get(j + 1).getCapacity()) {
-
-                        // SWAP
-                        Coach temp = coaches.get(j);
-                        coaches.set(j, coaches.get(j + 1));
-                        coaches.set(j + 1, temp);
-                    }
-                }
+            for (int i = 0; i < coaches.size(); i++) {
+                types[i] = coaches.get(i).getType();
             }
 
-            System.out.println("\nCoaches sorted using Bubble Sort (Low → High)");
-        }
+            // Step 2: Sort array
+            Arrays.sort(types);
 
-        // DISPLAY
-        public void display() {
-            for (Coach c : coaches) {
-                System.out.println("Coach: " + c.getCoachId() +
-                        ", Capacity: " + c.getCapacity());
+            // Step 3: Display
+            System.out.println("\nSorted Bogie Types (Alphabetical):");
+            for (String type : types) {
+                System.out.println(type);
             }
         }
     }
@@ -67,18 +53,12 @@ public class Main {
 
         Train train = new Train();
 
-        train.addCoach(new Coach("BG501", 72));
-        train.addCoach(new Coach("BG502", 56));
-        train.addCoach(new Coach("BG503", 90));
-        train.addCoach(new Coach("BG504", 60));
+        train.addCoach(new Coach("BG601", "Sleeper"));
+        train.addCoach(new Coach("BG602", "AC"));
+        train.addCoach(new Coach("BG603", "General"));
+        train.addCoach(new Coach("BG604", "FirstClass"));
 
-        System.out.println("Before Sorting:");
-        train.display();
-
-        // BUBBLE SORT
-        train.sortByCapacityBubble();
-
-        System.out.println("\nAfter Sorting:");
-        train.display();
+        // SORT TYPES
+        train.sortBogieTypes();
     }
 }
