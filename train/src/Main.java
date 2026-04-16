@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class Main {
 
@@ -30,38 +31,47 @@ public class Main {
         private int trainId;
         private String trainName;
         private ArrayList<Coach> coaches;
+        private HashSet<String> coachIds; // ensures uniqueness
 
         public Train(int trainId, String trainName) {
             this.trainId = trainId;
             this.trainName = trainName;
             this.coaches = new ArrayList<>();
+            this.coachIds = new HashSet<>();
         }
 
-        // ADD COACH
+        // ADD COACH (with uniqueness check)
         public void addCoach(Coach coach) {
+            if (coachIds.contains(coach.getCoachId())) {
+                System.out.println("Duplicate Coach ID not allowed: " + coach.getCoachId());
+                return;
+            }
+
             coaches.add(coach);
+            coachIds.add(coach.getCoachId());
+
             System.out.println("Coach added: " + coach.getCoachId());
         }
 
         // REMOVE COACH
         public void removeCoach(String coachId) {
             boolean removed = coaches.removeIf(c -> c.getCoachId().equals(coachId));
+
             if (removed) {
+                coachIds.remove(coachId); // keep set in sync
                 System.out.println("Coach removed: " + coachId);
             } else {
                 System.out.println("Coach not found: " + coachId);
             }
         }
 
-        // CHECK EXISTENCE
+        // CHECK EXISTENCE (optimized using HashSet)
         public void checkCoach(String coachId) {
-            for (Coach c : coaches) {
-                if (c.getCoachId().equals(coachId)) {
-                    System.out.println("Coach exists: " + coachId);
-                    return;
-                }
+            if (coachIds.contains(coachId)) {
+                System.out.println("Coach exists: " + coachId);
+            } else {
+                System.out.println("Coach does NOT exist: " + coachId);
             }
-            System.out.println("Coach does NOT exist: " + coachId);
         }
 
         // DISPLAY SUMMARY
@@ -88,15 +98,17 @@ public class Main {
         Train train = new Train(101, "Chennai Express");
 
         // ADD bogies
-        train.addCoach(new Coach("B1", "Sleeper"));
-        train.addCoach(new Coach("B2", "AC"));
-        train.addCoach(new Coach("B3", "General"));
+        train.addCoach(new Coach("BG101", "Sleeper"));
+        train.addCoach(new Coach("BG102", "AC"));
 
-        // CHECK bogie
-        train.checkCoach("B2");
+        // TRY DUPLICATE
+        train.addCoach(new Coach("BG101", "General")); // should be rejected
 
-        // REMOVE bogie
-        train.removeCoach("B3");
+        // CHECK
+        train.checkCoach("BG102");
+
+        // REMOVE
+        train.removeCoach("BG102");
 
         // DISPLAY FINAL STATE
         train.displaySummary();
