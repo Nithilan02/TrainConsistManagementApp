@@ -50,25 +50,24 @@ public class Main {
             coachCapacityMap.put(coach.getCoachId(), capacity);
         }
 
-        // FILTER USING STREAMS
-        public void filterHighCapacityBogies(int minCapacity) {
+        // GROUP BY TYPE
+        public void groupBogiesByType() {
 
-            System.out.println("\nHigh Capacity Bogies (>= " + minCapacity + ")");
+            System.out.println("\n===== GROUPED BOGIES BY TYPE =====");
 
-            List<Coach> filtered = coaches.stream()
-                    .filter(c -> coachCapacityMap.get(c.getCoachId()) >= minCapacity)
-                    .collect(Collectors.toList());
+            Map<String, List<Coach>> grouped =
+                    coaches.stream()
+                            .collect(Collectors.groupingBy(Coach::getType));
 
-            if (filtered.isEmpty()) {
-                System.out.println("No bogies match the criteria.");
-                return;
-            }
+            for (String type : grouped.keySet()) {
+                System.out.println("\nType: " + type);
 
-            for (Coach c : filtered) {
-                int capacity = coachCapacityMap.get(c.getCoachId());
-                System.out.println("Coach ID: " + c.getCoachId() +
-                        ", Type: " + c.getType() +
-                        ", Capacity: " + capacity);
+                for (Coach c : grouped.get(type)) {
+                    int capacity = coachCapacityMap.get(c.getCoachId());
+
+                    System.out.println("Coach ID: " + c.getCoachId() +
+                            ", Capacity: " + capacity);
+                }
             }
         }
     }
@@ -81,9 +80,10 @@ public class Main {
         // ADD COACHES
         train.addCoach(new Coach("BG101", "Sleeper"), 72);
         train.addCoach(new Coach("BG102", "AC Chair"), 56);
-        train.addCoach(new Coach("BG103", "General"), 90);
+        train.addCoach(new Coach("BG103", "Sleeper"), 72);
+        train.addCoach(new Coach("BG104", "General"), 90);
 
-        // FILTER (STREAM API)
-        train.filterHighCapacityBogies(70);
+        // GROUP BY TYPE
+        train.groupBogiesByType();
     }
 }
