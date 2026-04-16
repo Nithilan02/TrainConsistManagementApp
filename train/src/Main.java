@@ -1,5 +1,4 @@
 import java.util.*;
-import java.util.regex.*;
 
 public class Main {
 
@@ -24,74 +23,91 @@ public class Main {
 
     // Train Class
     static class Train {
-        private String trainId;
-        private String trainName;
+
         private ArrayList<Coach> coaches = new ArrayList<>();
-        private HashSet<String> coachIds = new HashSet<>();
         private HashMap<String, Integer> coachCapacityMap = new HashMap<>();
-
-        public Train(String trainId, String trainName) {
-
-            if (!validateTrainId(trainId)) {
-                System.out.println("Invalid Train ID format: " + trainId);
-                return;
-            }
-
-            this.trainId = trainId;
-            this.trainName = trainName;
-        }
-
-        // VALIDATE TRAIN ID
-        private boolean validateTrainId(String trainId) {
-            String regex = "TRN-\\d{4}";
-            Pattern pattern = Pattern.compile(regex);
-            Matcher matcher = pattern.matcher(trainId);
-            return matcher.matches();
-        }
+        private HashMap<String, String> cargoMap = new HashMap<>(); // coachId → cargo
 
         // ADD COACH
         public void addCoach(Coach coach, int capacity) {
-            if (coachIds.contains(coach.getCoachId())) {
-                System.out.println("Duplicate Coach ID not allowed: " + coach.getCoachId());
-                return;
-            }
-
             coaches.add(coach);
-            coachIds.add(coach.getCoachId());
             coachCapacityMap.put(coach.getCoachId(), capacity);
         }
 
-        // DISPLAY
-        public void displayTrain() {
-            System.out.println("\nTrain ID: " + trainId);
-            System.out.println("Train Name: " + trainName);
-        }
-    }
+        // VALIDATE CARGO BASED ON TYPE
+        private boolean isValidCargo(String coachType, String cargo) {
 
-    // VALIDATE CARGO CODE (STATIC METHOD)
-    public static boolean validateCargoCode(String code) {
-        String regex = "CG-\\d{4}";
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(code);
-        return matcher.matches();
+            switch (coachType) {
+                case "Cylindrical":
+                    return cargo.equalsIgnoreCase("Petroleum");
+
+                case "Open":
+                    return cargo.equalsIgnoreCase("Coal") ||
+                            cargo.equalsIgnoreCase("Minerals");
+
+                case "Covered":
+                    return cargo.equalsIgnoreCase("Food") ||
+                            cargo.equalsIgnoreCase("Goods");
+
+                default:
+                    return false;
+            }
+        }
+
+        // ASSIGN CARGO
+        public void assignCargo(String coachId, String cargo) {
+
+            for (Coach c : coaches) {
+
+                if (c.getCoachId().equals(coachId)) {
+
+                    if (!isValidCargo(c.getType(), cargo)) {
+                        System.out.println("❌ Invalid cargo '" + cargo +
+                                "' for bogie type '" + c.getType() + "'");
+                        return;
+                    }
+
+                    cargoMap.put(coachId, cargo);
+                    System.out.println("✅ Cargo '" + cargo +
+                            "' assigned to " + coachId);
+                    return;
+                }
+            }
+
+            System.out.println("Coach not found: " + coachId);
+        }
+
+        // DISPLAY
+        public void displayCargoAssignments() {
+            System.out.println("\n===== CARGO ASSIGNMENTS =====");
+
+            for (String coachId : cargoMap.keySet()) {
+                System.out.println("Coach: " + coachId +
+                        " → Cargo: " + cargoMap.get(coachId));
+            }
+        }
     }
 
     // MAIN METHOD
     public static void main(String[] args) {
 
-        // VALID TRAIN
-        Train train1 = new Train("TRN-1234", "Chennai Express");
-        train1.displayTrain();
+        Train train = new Train();
 
-        // INVALID TRAIN
-        Train train2 = new Train("TRAIN12", "Invalid Express");
+        // ADD COACHES
+        train.addCoach(new Coach("BG201", "Cylindrical"), 100);
+        train.addCoach(new Coach("BG202", "Open"), 120);
+        train.addCoach(new Coach("BG203", "Covered"), 80);
 
-        // VALID CARGO
-        String cargo1 = "CG-5678";
-        System.out.println("\nCargo " + cargo1 + " valid? " + validateCargoCode(cargo1));
+        // VALID ASSIGNMENT
+        train.assignCargo("BG201", "Petroleum");
 
-        // INVALID CARGO
-        String cargo2 = "CARGO99";
-        System.out.println("Cargo " + cargo2 + " valid? " + validateCargoCode(cargo2));
+        // INVALID ASSIGNMENT
+        train.assignCargo("BG201", "Coal");
+
+        // VALID
+        train.assignCargo("BG202", "Coal");
+
+        // DISPLAY
+        train.displayCargoAssignments();
     }
 }
