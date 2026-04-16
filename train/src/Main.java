@@ -1,4 +1,5 @@
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class Main {
 
@@ -47,31 +48,23 @@ public class Main {
             coaches.add(coach);
             coachIds.add(coach.getCoachId());
             coachCapacityMap.put(coach.getCoachId(), capacity);
-
-            System.out.println("Coach added: " + coach.getCoachId() +
-                    " | Capacity: " + capacity);
         }
 
-        // SORT BY CAPACITY (DESC)
-        public void sortCoachesByCapacity() {
+        // FILTER USING STREAMS
+        public void filterHighCapacityBogies(int minCapacity) {
 
-            Collections.sort(coaches, new Comparator<Coach>() {
-                @Override
-                public int compare(Coach c1, Coach c2) {
-                    int cap1 = coachCapacityMap.get(c1.getCoachId());
-                    int cap2 = coachCapacityMap.get(c2.getCoachId());
-                    return Integer.compare(cap2, cap1); // descending
-                }
-            });
+            System.out.println("\nHigh Capacity Bogies (>= " + minCapacity + ")");
 
-            System.out.println("\nCoaches sorted by capacity (High → Low)");
-        }
+            List<Coach> filtered = coaches.stream()
+                    .filter(c -> coachCapacityMap.get(c.getCoachId()) >= minCapacity)
+                    .collect(Collectors.toList());
 
-        // DISPLAY
-        public void displaySummary() {
-            System.out.println("\n===== TRAIN SUMMARY =====");
+            if (filtered.isEmpty()) {
+                System.out.println("No bogies match the criteria.");
+                return;
+            }
 
-            for (Coach c : coaches) {
+            for (Coach c : filtered) {
                 int capacity = coachCapacityMap.get(c.getCoachId());
                 System.out.println("Coach ID: " + c.getCoachId() +
                         ", Type: " + c.getType() +
@@ -90,10 +83,7 @@ public class Main {
         train.addCoach(new Coach("BG102", "AC Chair"), 56);
         train.addCoach(new Coach("BG103", "General"), 90);
 
-        // SORT
-        train.sortCoachesByCapacity();
-
-        // DISPLAY
-        train.displaySummary();
+        // FILTER (STREAM API)
+        train.filterHighCapacityBogies(70);
     }
 }
