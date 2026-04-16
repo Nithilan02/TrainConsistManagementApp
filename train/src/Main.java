@@ -2,6 +2,13 @@ import java.util.*;
 
 public class Main {
 
+    // CUSTOM EXCEPTION
+    static class EmptyTrainException extends Exception {
+        public EmptyTrainException(String message) {
+            super(message);
+        }
+    }
+
     // Coach Class
     static class Coach {
         private String coachId;
@@ -31,37 +38,32 @@ public class Main {
             coaches.add(coach);
         }
 
-        // SORT BY ID (REQUIRED FOR BINARY SEARCH)
-        public void sortById() {
-            Collections.sort(coaches, Comparator.comparing(Coach::getCoachId));
+        // VALIDATE BEFORE SEARCH
+        private void validateNotEmpty() throws EmptyTrainException {
+            if (coaches.isEmpty()) {
+                throw new EmptyTrainException("Train has no bogies. Cannot perform search.");
+            }
         }
 
-        // BINARY SEARCH
-        public void binarySearchCoach(String targetId) {
+        // SAFE SEARCH (LINEAR)
+        public void searchCoach(String id) {
 
-            int left = 0;
-            int right = coaches.size() - 1;
+            try {
+                // FAIL-FAST CHECK
+                validateNotEmpty();
 
-            while (left <= right) {
-
-                int mid = (left + right) / 2;
-                String midId = coaches.get(mid).getCoachId();
-
-                if (midId.equals(targetId)) {
-                    System.out.println("✅ Coach Found!");
-                    System.out.println("Coach ID: " + midId);
-                    System.out.println("Type: " + coaches.get(mid).getType());
-                    return;
+                for (Coach c : coaches) {
+                    if (c.getCoachId().equals(id)) {
+                        System.out.println("✅ Found Coach: " + id);
+                        return;
+                    }
                 }
 
-                if (midId.compareTo(targetId) < 0) {
-                    left = mid + 1;
-                } else {
-                    right = mid - 1;
-                }
+                System.out.println("❌ Coach not found.");
+
+            } catch (EmptyTrainException e) {
+                System.out.println("⚠ ERROR: " + e.getMessage());
             }
-
-            System.out.println("❌ Coach not found.");
         }
     }
 
@@ -70,21 +72,14 @@ public class Main {
 
         Train train = new Train();
 
-        // ADD COACHES (UNSORTED)
-        train.addCoach(new Coach("BG705", "Sleeper"));
-        train.addCoach(new Coach("BG701", "AC"));
-        train.addCoach(new Coach("BG703", "General"));
-        train.addCoach(new Coach("BG702", "FirstClass"));
+        // SEARCH WITHOUT ADDING (ERROR CASE)
+        train.searchCoach("BG801");
 
-        // SORT FIRST
-        train.sortById();
+        // ADD COACHES
+        train.addCoach(new Coach("BG801", "Sleeper"));
+        train.addCoach(new Coach("BG802", "AC"));
 
-        // SEARCH (existing)
-        System.out.println("\nSearching BG703:");
-        train.binarySearchCoach("BG703");
-
-        // SEARCH (not existing)
-        System.out.println("\nSearching BG999:");
-        train.binarySearchCoach("BG999");
+        // SEARCH AGAIN (VALID)
+        train.searchCoach("BG802");
     }
 }
