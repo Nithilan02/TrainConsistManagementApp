@@ -2,29 +2,22 @@ import java.util.*;
 
 public class Main {
 
-    // CUSTOM EXCEPTION
-    static class InvalidCargoException extends Exception {
-        public InvalidCargoException(String message) {
-            super(message);
-        }
-    }
-
     // Coach Class
     static class Coach {
         private String coachId;
-        private String type;
+        private int capacity;
 
-        public Coach(String coachId, String type) {
+        public Coach(String coachId, int capacity) {
             this.coachId = coachId;
-            this.type = type;
+            this.capacity = capacity;
         }
 
         public String getCoachId() {
             return coachId;
         }
 
-        public String getType() {
-            return type;
+        public int getCapacity() {
+            return capacity;
         }
     }
 
@@ -32,73 +25,39 @@ public class Main {
     static class Train {
 
         private List<Coach> coaches = new ArrayList<>();
-        private Map<String, String> cargoMap = new HashMap<>();
 
         // ADD COACH
         public void addCoach(Coach coach) {
             coaches.add(coach);
         }
 
-        // VALIDATE CARGO RULE
-        private void validateCargo(String type, String cargo) throws InvalidCargoException {
+        // BUBBLE SORT (ASCENDING)
+        public void sortByCapacityBubble() {
 
-            switch (type) {
-                case "Cylindrical":
-                    if (!cargo.equalsIgnoreCase("Petroleum"))
-                        throw new InvalidCargoException("Only Petroleum allowed for Cylindrical");
-                    break;
+            int n = coaches.size();
 
-                case "Open":
-                    if (!cargo.equalsIgnoreCase("Coal"))
-                        throw new InvalidCargoException("Only Coal allowed for Open");
-                    break;
+            for (int i = 0; i < n - 1; i++) {
 
-                case "Covered":
-                    if (!cargo.equalsIgnoreCase("Goods"))
-                        throw new InvalidCargoException("Only Goods allowed for Covered");
-                    break;
+                for (int j = 0; j < n - i - 1; j++) {
 
-                default:
-                    throw new InvalidCargoException("Unknown bogie type");
-            }
-        }
+                    if (coaches.get(j).getCapacity() > coaches.get(j + 1).getCapacity()) {
 
-        // SAFE ASSIGNMENT USING TRY-CATCH-FINALLY
-        public void assignCargo(String coachId, String cargo) {
-
-            try {
-                for (Coach c : coaches) {
-
-                    if (c.getCoachId().equals(coachId)) {
-
-                        // Validate
-                        validateCargo(c.getType(), cargo);
-
-                        // Assign if valid
-                        cargoMap.put(coachId, cargo);
-                        System.out.println("✅ Cargo assigned: " + cargo + " → " + coachId);
-                        return;
+                        // SWAP
+                        Coach temp = coaches.get(j);
+                        coaches.set(j, coaches.get(j + 1));
+                        coaches.set(j + 1, temp);
                     }
                 }
-
-                System.out.println("Coach not found: " + coachId);
-
-            } catch (InvalidCargoException e) {
-
-                System.out.println("❌ ERROR: " + e.getMessage());
-
-            } finally {
-
-                System.out.println("✔ Operation attempted for Coach: " + coachId);
             }
+
+            System.out.println("\nCoaches sorted using Bubble Sort (Low → High)");
         }
 
         // DISPLAY
-        public void displayCargo() {
-            System.out.println("\n===== FINAL CARGO ASSIGNMENTS =====");
-
-            for (String id : cargoMap.keySet()) {
-                System.out.println("Coach: " + id + " → Cargo: " + cargoMap.get(id));
+        public void display() {
+            for (Coach c : coaches) {
+                System.out.println("Coach: " + c.getCoachId() +
+                        ", Capacity: " + c.getCapacity());
             }
         }
     }
@@ -108,21 +67,18 @@ public class Main {
 
         Train train = new Train();
 
-        // ADD COACHES
-        train.addCoach(new Coach("BG401", "Cylindrical"));
-        train.addCoach(new Coach("BG402", "Open"));
-        train.addCoach(new Coach("BG403", "Covered"));
+        train.addCoach(new Coach("BG501", 72));
+        train.addCoach(new Coach("BG502", 56));
+        train.addCoach(new Coach("BG503", 90));
+        train.addCoach(new Coach("BG504", 60));
 
-        // VALID
-        train.assignCargo("BG401", "Petroleum");
+        System.out.println("Before Sorting:");
+        train.display();
 
-        // INVALID
-        train.assignCargo("BG401", "Coal");
+        // BUBBLE SORT
+        train.sortByCapacityBubble();
 
-        // VALID
-        train.assignCargo("BG402", "Coal");
-
-        // DISPLAY
-        train.displayCargo();
+        System.out.println("\nAfter Sorting:");
+        train.display();
     }
 }
