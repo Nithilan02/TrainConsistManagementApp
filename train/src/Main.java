@@ -12,6 +12,10 @@ public class Main {
             this.type = type;
         }
 
+        public String getCoachId() {
+            return coachId;
+        }
+
         public String getType() {
             return type;
         }
@@ -27,24 +31,21 @@ public class Main {
             coaches.add(coach);
         }
 
-        // SORT TYPES USING Arrays.sort()
-        public void sortBogieTypes() {
+        // LINEAR SEARCH
+        public void searchCoachById(String targetId) {
 
-            // Step 1: Extract types into array
-            String[] types = new String[coaches.size()];
+            System.out.println("\nSearching for Coach ID: " + targetId);
 
-            for (int i = 0; i < coaches.size(); i++) {
-                types[i] = coaches.get(i).getType();
+            for (Coach c : coaches) {
+                if (c.getCoachId().equals(targetId)) {
+                    System.out.println("✅ Coach Found!");
+                    System.out.println("Coach ID: " + c.getCoachId());
+                    System.out.println("Type: " + c.getType());
+                    return;
+                }
             }
 
-            // Step 2: Sort array
-            Arrays.sort(types);
-
-            // Step 3: Display
-            System.out.println("\nSorted Bogie Types (Alphabetical):");
-            for (String type : types) {
-                System.out.println(type);
-            }
+            System.out.println("❌ Coach not found.");
         }
     }
 
@@ -53,12 +54,15 @@ public class Main {
 
         Train train = new Train();
 
-        train.addCoach(new Coach("BG601", "Sleeper"));
-        train.addCoach(new Coach("BG602", "AC"));
-        train.addCoach(new Coach("BG603", "General"));
-        train.addCoach(new Coach("BG604", "FirstClass"));
+        // ADD COACHES
+        train.addCoach(new Coach("BG701", "Sleeper"));
+        train.addCoach(new Coach("BG702", "AC"));
+        train.addCoach(new Coach("BG703", "General"));
 
-        // SORT TYPES
-        train.sortBogieTypes();
+        // SEARCH (existing)
+        train.searchCoachById("BG702");
+
+        // SEARCH (not existing)
+        train.searchCoachById("BG999");
     }
 }
