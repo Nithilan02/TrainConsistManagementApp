@@ -25,7 +25,7 @@ public class Main {
         }
     }
 
-    // Inventory Class (stores availability)
+    // Inventory Class
     static class Inventory {
         private HashMap<String, Integer> availability;
 
@@ -40,34 +40,64 @@ public class Main {
         public int getAvailability(String roomType) {
             return availability.getOrDefault(roomType, 0);
         }
-
-        public Set<String> getAllRoomTypes() {
-            return availability.keySet();
-        }
     }
 
     // Search Service (READ-ONLY)
     static class SearchService {
-
         public void searchAvailableRooms(List<Room> rooms, Inventory inventory) {
-
             System.out.println("\n===== AVAILABLE ROOMS =====");
-
-            boolean found = false;
 
             for (Room room : rooms) {
                 int available = inventory.getAvailability(room.getRoomType());
 
-                // FILTER unavailable rooms
                 if (available > 0) {
                     room.displayRoom();
                     System.out.println("Available: " + available);
-                    found = true;
                 }
             }
+        }
+    }
 
-            if (!found) {
-                System.out.println("No rooms available.");
+    // Reservation Class (Booking Request)
+    static class Reservation {
+        private String guestName;
+        private String roomType;
+
+        public Reservation(String guestName, String roomType) {
+            this.guestName = guestName;
+            this.roomType = roomType;
+        }
+
+        public void displayReservation() {
+            System.out.println("Guest: " + guestName + ", Requested Room: " + roomType);
+        }
+    }
+
+    // Booking Queue (FCFS)
+    static class BookingQueue {
+        private Queue<Reservation> queue;
+
+        public BookingQueue() {
+            queue = new LinkedList<>();
+        }
+
+        // Add request
+        public void addRequest(Reservation reservation) {
+            queue.offer(reservation);
+            System.out.println("Booking request added for " + reservation.guestName);
+        }
+
+        // View queue (without removing)
+        public void displayQueue() {
+            System.out.println("\n===== BOOKING QUEUE =====");
+
+            if (queue.isEmpty()) {
+                System.out.println("No pending requests.");
+                return;
+            }
+
+            for (Reservation r : queue) {
+                r.displayReservation();
             }
         }
     }
@@ -75,20 +105,15 @@ public class Main {
     // MAIN METHOD
     public static void main(String[] args) {
 
-        // Room Data
-        List<Room> rooms = new ArrayList<>();
-        rooms.add(new Room("Single", 2000));
-        rooms.add(new Room("Double", 3500));
-        rooms.add(new Room("Suite", 6000));
+        // Booking Queue
+        BookingQueue bookingQueue = new BookingQueue();
 
-        // Inventory Data
-        Inventory inventory = new Inventory();
-        inventory.addRoom("Single", 5);
-        inventory.addRoom("Double", 0); // unavailable
-        inventory.addRoom("Suite", 2);
+        // Incoming requests (FCFS)
+        bookingQueue.addRequest(new Reservation("Alice", "Single"));
+        bookingQueue.addRequest(new Reservation("Bob", "Suite"));
+        bookingQueue.addRequest(new Reservation("Charlie", "Single"));
 
-        // Search
-        SearchService searchService = new SearchService();
-        searchService.searchAvailableRooms(rooms, inventory);
+        // Display queue
+        bookingQueue.displayQueue();
     }
 }
