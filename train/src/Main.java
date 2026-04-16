@@ -1,113 +1,66 @@
 import java.util.*;
+import java.util.stream.*;
 
 public class Main {
 
     // Coach Class
     static class Coach {
         private String coachId;
-        private String type;
+        private int capacity;
 
-        public Coach(String coachId, String type) {
+        public Coach(String coachId, int capacity) {
             this.coachId = coachId;
-            this.type = type;
+            this.capacity = capacity;
         }
 
-        public String getCoachId() {
-            return coachId;
-        }
-
-        public String getType() {
-            return type;
+        public int getCapacity() {
+            return capacity;
         }
     }
 
-    // Train Class
-    static class Train {
-
-        private ArrayList<Coach> coaches = new ArrayList<>();
-        private HashMap<String, Integer> coachCapacityMap = new HashMap<>();
-        private HashMap<String, String> cargoMap = new HashMap<>(); // coachId → cargo
-
-        // ADD COACH
-        public void addCoach(Coach coach, int capacity) {
-            coaches.add(coach);
-            coachCapacityMap.put(coach.getCoachId(), capacity);
-        }
-
-        // VALIDATE CARGO BASED ON TYPE
-        private boolean isValidCargo(String coachType, String cargo) {
-
-            switch (coachType) {
-                case "Cylindrical":
-                    return cargo.equalsIgnoreCase("Petroleum");
-
-                case "Open":
-                    return cargo.equalsIgnoreCase("Coal") ||
-                            cargo.equalsIgnoreCase("Minerals");
-
-                case "Covered":
-                    return cargo.equalsIgnoreCase("Food") ||
-                            cargo.equalsIgnoreCase("Goods");
-
-                default:
-                    return false;
-            }
-        }
-
-        // ASSIGN CARGO
-        public void assignCargo(String coachId, String cargo) {
-
-            for (Coach c : coaches) {
-
-                if (c.getCoachId().equals(coachId)) {
-
-                    if (!isValidCargo(c.getType(), cargo)) {
-                        System.out.println("❌ Invalid cargo '" + cargo +
-                                "' for bogie type '" + c.getType() + "'");
-                        return;
-                    }
-
-                    cargoMap.put(coachId, cargo);
-                    System.out.println("✅ Cargo '" + cargo +
-                            "' assigned to " + coachId);
-                    return;
-                }
-            }
-
-            System.out.println("Coach not found: " + coachId);
-        }
-
-        // DISPLAY
-        public void displayCargoAssignments() {
-            System.out.println("\n===== CARGO ASSIGNMENTS =====");
-
-            for (String coachId : cargoMap.keySet()) {
-                System.out.println("Coach: " + coachId +
-                        " → Cargo: " + cargoMap.get(coachId));
-            }
-        }
-    }
-
-    // MAIN METHOD
     public static void main(String[] args) {
 
-        Train train = new Train();
+        List<Coach> coaches = new ArrayList<>();
 
-        // ADD COACHES
-        train.addCoach(new Coach("BG201", "Cylindrical"), 100);
-        train.addCoach(new Coach("BG202", "Open"), 120);
-        train.addCoach(new Coach("BG203", "Covered"), 80);
+        // CREATE LARGE DATASET
+        for (int i = 1; i <= 100000; i++) {
+            coaches.add(new Coach("BG" + i, (i % 100) + 50));
+        }
 
-        // VALID ASSIGNMENT
-        train.assignCargo("BG201", "Petroleum");
+        // =======================
+        // LOOP APPROACH
+        // =======================
+        long startLoop = System.nanoTime();
 
-        // INVALID ASSIGNMENT
-        train.assignCargo("BG201", "Coal");
+        int countLoop = 0;
+        for (Coach c : coaches) {
+            if (c.getCapacity() >= 100) {
+                countLoop++;
+            }
+        }
 
-        // VALID
-        train.assignCargo("BG202", "Coal");
+        long endLoop = System.nanoTime();
+        long loopTime = endLoop - startLoop;
 
-        // DISPLAY
-        train.displayCargoAssignments();
+        // =======================
+        // STREAM APPROACH
+        // =======================
+        long startStream = System.nanoTime();
+
+        long countStream = coaches.stream()
+                .filter(c -> c.getCapacity() >= 100)
+                .count();
+
+        long endStream = System.nanoTime();
+        long streamTime = endStream - startStream;
+
+        // =======================
+        // RESULTS
+        // =======================
+        System.out.println("Loop Count: " + countLoop);
+        System.out.println("Stream Count: " + countStream);
+
+        System.out.println("\nLoop Time (ns): " + loopTime);
+        System.out.println("Stream Time (ns): " + streamTime);
     }
 }
