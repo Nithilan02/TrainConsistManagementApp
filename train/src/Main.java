@@ -1,93 +1,73 @@
-import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.*;
 
 public class Main {
 
-    // Coach Class
-    static class Coach {
-        private String coachId;
-        private String type;
+    // Room Class
+    static class Room {
+        private String roomType;
+        private double price;
 
-        public Coach(String coachId, String type) {
-            this.coachId = coachId;
-            this.type = type;
+        public Room(String roomType, double price) {
+            this.roomType = roomType;
+            this.price = price;
         }
 
-        public String getCoachId() {
-            return coachId;
+        public String getRoomType() {
+            return roomType;
         }
 
-        public String getType() {
-            return type;
+        public double getPrice() {
+            return price;
         }
 
-        public void displayCoach() {
-            System.out.println("Coach ID: " + coachId + ", Type: " + type);
+        public void displayRoom() {
+            System.out.println("Room Type: " + roomType + ", Price: " + price);
         }
     }
 
-    // Train Class
-    static class Train {
-        private int trainId;
-        private String trainName;
-        private ArrayList<Coach> coaches;
-        private HashSet<String> coachIds; // ensures uniqueness
+    // Inventory Class (stores availability)
+    static class Inventory {
+        private HashMap<String, Integer> availability;
 
-        public Train(int trainId, String trainName) {
-            this.trainId = trainId;
-            this.trainName = trainName;
-            this.coaches = new ArrayList<>();
-            this.coachIds = new HashSet<>();
+        public Inventory() {
+            availability = new HashMap<>();
         }
 
-        // ADD COACH (with uniqueness check)
-        public void addCoach(Coach coach) {
-            if (coachIds.contains(coach.getCoachId())) {
-                System.out.println("Duplicate Coach ID not allowed: " + coach.getCoachId());
-                return;
-            }
-
-            coaches.add(coach);
-            coachIds.add(coach.getCoachId());
-
-            System.out.println("Coach added: " + coach.getCoachId());
+        public void addRoom(String roomType, int count) {
+            availability.put(roomType, count);
         }
 
-        // REMOVE COACH
-        public void removeCoach(String coachId) {
-            boolean removed = coaches.removeIf(c -> c.getCoachId().equals(coachId));
-
-            if (removed) {
-                coachIds.remove(coachId); // keep set in sync
-                System.out.println("Coach removed: " + coachId);
-            } else {
-                System.out.println("Coach not found: " + coachId);
-            }
+        public int getAvailability(String roomType) {
+            return availability.getOrDefault(roomType, 0);
         }
 
-        // CHECK EXISTENCE (optimized using HashSet)
-        public void checkCoach(String coachId) {
-            if (coachIds.contains(coachId)) {
-                System.out.println("Coach exists: " + coachId);
-            } else {
-                System.out.println("Coach does NOT exist: " + coachId);
-            }
+        public Set<String> getAllRoomTypes() {
+            return availability.keySet();
         }
+    }
 
-        // DISPLAY SUMMARY
-        public void displaySummary() {
-            System.out.println("\n===== TRAIN SUMMARY =====");
-            System.out.println("Train ID: " + trainId);
-            System.out.println("Train Name: " + trainName);
-            System.out.println("Total Coaches: " + coaches.size());
+    // Search Service (READ-ONLY)
+    static class SearchService {
 
-            if (coaches.isEmpty()) {
-                System.out.println("No coaches attached yet.");
-            } else {
-                System.out.println("Coach List:");
-                for (Coach c : coaches) {
-                    c.displayCoach();
+        public void searchAvailableRooms(List<Room> rooms, Inventory inventory) {
+
+            System.out.println("\n===== AVAILABLE ROOMS =====");
+
+            boolean found = false;
+
+            for (Room room : rooms) {
+                int available = inventory.getAvailability(room.getRoomType());
+
+                // FILTER unavailable rooms
+                if (available > 0) {
+                    room.displayRoom();
+                    System.out.println("Available: " + available);
+                    found = true;
                 }
+            }
+
+            if (!found) {
+                System.out.println("No rooms available.");
             }
         }
     }
@@ -95,22 +75,20 @@ public class Main {
     // MAIN METHOD
     public static void main(String[] args) {
 
-        Train train = new Train(101, "Chennai Express");
+        // Room Data
+        List<Room> rooms = new ArrayList<>();
+        rooms.add(new Room("Single", 2000));
+        rooms.add(new Room("Double", 3500));
+        rooms.add(new Room("Suite", 6000));
 
-        // ADD bogies
-        train.addCoach(new Coach("BG101", "Sleeper"));
-        train.addCoach(new Coach("BG102", "AC"));
+        // Inventory Data
+        Inventory inventory = new Inventory();
+        inventory.addRoom("Single", 5);
+        inventory.addRoom("Double", 0); // unavailable
+        inventory.addRoom("Suite", 2);
 
-        // TRY DUPLICATE
-        train.addCoach(new Coach("BG101", "General")); // should be rejected
-
-        // CHECK
-        train.checkCoach("BG102");
-
-        // REMOVE
-        train.removeCoach("BG102");
-
-        // DISPLAY FINAL STATE
-        train.displaySummary();
+        // Search
+        SearchService searchService = new SearchService();
+        searchService.searchAvailableRooms(rooms, inventory);
     }
 }
