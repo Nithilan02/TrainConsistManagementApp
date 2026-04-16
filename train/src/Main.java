@@ -50,25 +50,15 @@ public class Main {
             coachCapacityMap.put(coach.getCoachId(), capacity);
         }
 
-        // GROUP BY TYPE
-        public void groupBogiesByType() {
+        // TOTAL CAPACITY USING REDUCE
+        public void calculateTotalCapacity() {
 
-            System.out.println("\n===== GROUPED BOGIES BY TYPE =====");
+            int total = coaches.stream()
+                    .map(c -> coachCapacityMap.get(c.getCoachId()))
+                    .reduce(0, (sum, cap) -> sum + cap);
 
-            Map<String, List<Coach>> grouped =
-                    coaches.stream()
-                            .collect(Collectors.groupingBy(Coach::getType));
-
-            for (String type : grouped.keySet()) {
-                System.out.println("\nType: " + type);
-
-                for (Coach c : grouped.get(type)) {
-                    int capacity = coachCapacityMap.get(c.getCoachId());
-
-                    System.out.println("Coach ID: " + c.getCoachId() +
-                            ", Capacity: " + capacity);
-                }
-            }
+            System.out.println("\n===== TOTAL TRAIN CAPACITY =====");
+            System.out.println("Total Seats: " + total);
         }
     }
 
@@ -80,10 +70,9 @@ public class Main {
         // ADD COACHES
         train.addCoach(new Coach("BG101", "Sleeper"), 72);
         train.addCoach(new Coach("BG102", "AC Chair"), 56);
-        train.addCoach(new Coach("BG103", "Sleeper"), 72);
-        train.addCoach(new Coach("BG104", "General"), 90);
+        train.addCoach(new Coach("BG103", "General"), 90);
 
-        // GROUP BY TYPE
-        train.groupBogiesByType();
+        // CALCULATE TOTAL
+        train.calculateTotalCapacity();
     }
 }
