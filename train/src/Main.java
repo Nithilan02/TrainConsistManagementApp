@@ -2,102 +2,95 @@ import java.util.*;
 
 public class Main {
 
-    // Room Class
-    static class Room {
-        private String roomType;
-        private double price;
+    // Coach Class
+    static class Coach {
+        private String coachId;
+        private String type;
 
-        public Room(String roomType, double price) {
-            this.roomType = roomType;
-            this.price = price;
+        public Coach(String coachId, String type) {
+            this.coachId = coachId;
+            this.type = type;
         }
 
-        public String getRoomType() {
-            return roomType;
+        public String getCoachId() {
+            return coachId;
         }
 
-        public double getPrice() {
-            return price;
+        public String getType() {
+            return type;
         }
 
-        public void displayRoom() {
-            System.out.println("Room Type: " + roomType + ", Price: " + price);
-        }
-    }
-
-    // Inventory Class
-    static class Inventory {
-        private HashMap<String, Integer> availability;
-
-        public Inventory() {
-            availability = new HashMap<>();
-        }
-
-        public void addRoom(String roomType, int count) {
-            availability.put(roomType, count);
-        }
-
-        public int getAvailability(String roomType) {
-            return availability.getOrDefault(roomType, 0);
+        public void displayCoach() {
+            System.out.println("Coach ID: " + coachId + ", Type: " + type);
         }
     }
 
-    // Search Service (READ-ONLY)
-    static class SearchService {
-        public void searchAvailableRooms(List<Room> rooms, Inventory inventory) {
-            System.out.println("\n===== AVAILABLE ROOMS =====");
+    // Train Class
+    static class Train {
+        private int trainId;
+        private String trainName;
+        private ArrayList<Coach> coaches;
+        private HashSet<String> coachIds;
+        private HashMap<String, Integer> coachCapacityMap; // NEW
 
-            for (Room room : rooms) {
-                int available = inventory.getAvailability(room.getRoomType());
-
-                if (available > 0) {
-                    room.displayRoom();
-                    System.out.println("Available: " + available);
-                }
-            }
-        }
-    }
-
-    // Reservation Class (Booking Request)
-    static class Reservation {
-        private String guestName;
-        private String roomType;
-
-        public Reservation(String guestName, String roomType) {
-            this.guestName = guestName;
-            this.roomType = roomType;
+        public Train(int trainId, String trainName) {
+            this.trainId = trainId;
+            this.trainName = trainName;
+            this.coaches = new ArrayList<>();
+            this.coachIds = new HashSet<>();
+            this.coachCapacityMap = new HashMap<>();
         }
 
-        public void displayReservation() {
-            System.out.println("Guest: " + guestName + ", Requested Room: " + roomType);
-        }
-    }
+        // ADD COACH WITH CAPACITY
+        public void addCoach(Coach coach, int capacity) {
 
-    // Booking Queue (FCFS)
-    static class BookingQueue {
-        private Queue<Reservation> queue;
-
-        public BookingQueue() {
-            queue = new LinkedList<>();
-        }
-
-        // Add request
-        public void addRequest(Reservation reservation) {
-            queue.offer(reservation);
-            System.out.println("Booking request added for " + reservation.guestName);
-        }
-
-        // View queue (without removing)
-        public void displayQueue() {
-            System.out.println("\n===== BOOKING QUEUE =====");
-
-            if (queue.isEmpty()) {
-                System.out.println("No pending requests.");
+            if (coachIds.contains(coach.getCoachId())) {
+                System.out.println("Duplicate Coach ID not allowed: " + coach.getCoachId());
                 return;
             }
 
-            for (Reservation r : queue) {
-                r.displayReservation();
+            coaches.add(coach);
+            coachIds.add(coach.getCoachId());
+            coachCapacityMap.put(coach.getCoachId(), capacity);
+
+            System.out.println("Coach added: " + coach.getCoachId() +
+                    " | Capacity: " + capacity);
+        }
+
+        // REMOVE COACH
+        public void removeCoach(String coachId) {
+            boolean removed = coaches.removeIf(c -> c.getCoachId().equals(coachId));
+
+            if (removed) {
+                coachIds.remove(coachId);
+                coachCapacityMap.remove(coachId); // IMPORTANT
+                System.out.println("Coach removed: " + coachId);
+            } else {
+                System.out.println("Coach not found: " + coachId);
+            }
+        }
+
+        // GET CAPACITY
+        public void getCoachCapacity(String coachId) {
+            if (coachCapacityMap.containsKey(coachId)) {
+                System.out.println("Capacity of " + coachId + " = "
+                        + coachCapacityMap.get(coachId));
+            } else {
+                System.out.println("Coach not found: " + coachId);
+            }
+        }
+
+        // DISPLAY SUMMARY
+        public void displaySummary() {
+            System.out.println("\n===== TRAIN SUMMARY =====");
+            System.out.println("Train ID: " + trainId);
+            System.out.println("Train Name: " + trainName);
+
+            for (Coach c : coaches) {
+                int capacity = coachCapacityMap.get(c.getCoachId());
+                System.out.println("Coach ID: " + c.getCoachId() +
+                        ", Type: " + c.getType() +
+                        ", Capacity: " + capacity);
             }
         }
     }
@@ -105,15 +98,22 @@ public class Main {
     // MAIN METHOD
     public static void main(String[] args) {
 
-        // Booking Queue
-        BookingQueue bookingQueue = new BookingQueue();
+        Train train = new Train(101, "Chennai Express");
 
-        // Incoming requests (FCFS)
-        bookingQueue.addRequest(new Reservation("Alice", "Single"));
-        bookingQueue.addRequest(new Reservation("Bob", "Suite"));
-        bookingQueue.addRequest(new Reservation("Charlie", "Single"));
+        // ADD COACHES WITH CAPACITY
+        train.addCoach(new Coach("BG101", "Sleeper"), 72);
+        train.addCoach(new Coach("BG102", "AC"), 48);
 
-        // Display queue
-        bookingQueue.displayQueue();
+        // TRY DUPLICATE
+        train.addCoach(new Coach("BG101", "General"), 90);
+
+        // CHECK CAPACITY
+        train.getCoachCapacity("BG101");
+
+        // REMOVE
+        train.removeCoach("BG102");
+
+        // DISPLAY FINAL STATE
+        train.displaySummary();
     }
 }
