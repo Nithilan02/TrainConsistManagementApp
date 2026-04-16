@@ -19,10 +19,6 @@ public class Main {
         public String getType() {
             return type;
         }
-
-        public void displayCoach() {
-            System.out.println("Coach ID: " + coachId + ", Type: " + type);
-        }
     }
 
     // Train Class
@@ -31,7 +27,7 @@ public class Main {
         private String trainName;
         private ArrayList<Coach> coaches;
         private HashSet<String> coachIds;
-        private HashMap<String, Integer> coachCapacityMap; // NEW
+        private HashMap<String, Integer> coachCapacityMap;
 
         public Train(int trainId, String trainName) {
             this.trainId = trainId;
@@ -41,9 +37,8 @@ public class Main {
             this.coachCapacityMap = new HashMap<>();
         }
 
-        // ADD COACH WITH CAPACITY
+        // ADD COACH
         public void addCoach(Coach coach, int capacity) {
-
             if (coachIds.contains(coach.getCoachId())) {
                 System.out.println("Duplicate Coach ID not allowed: " + coach.getCoachId());
                 return;
@@ -57,34 +52,24 @@ public class Main {
                     " | Capacity: " + capacity);
         }
 
-        // REMOVE COACH
-        public void removeCoach(String coachId) {
-            boolean removed = coaches.removeIf(c -> c.getCoachId().equals(coachId));
+        // SORT BY CAPACITY (DESC)
+        public void sortCoachesByCapacity() {
 
-            if (removed) {
-                coachIds.remove(coachId);
-                coachCapacityMap.remove(coachId); // IMPORTANT
-                System.out.println("Coach removed: " + coachId);
-            } else {
-                System.out.println("Coach not found: " + coachId);
-            }
+            Collections.sort(coaches, new Comparator<Coach>() {
+                @Override
+                public int compare(Coach c1, Coach c2) {
+                    int cap1 = coachCapacityMap.get(c1.getCoachId());
+                    int cap2 = coachCapacityMap.get(c2.getCoachId());
+                    return Integer.compare(cap2, cap1); // descending
+                }
+            });
+
+            System.out.println("\nCoaches sorted by capacity (High → Low)");
         }
 
-        // GET CAPACITY
-        public void getCoachCapacity(String coachId) {
-            if (coachCapacityMap.containsKey(coachId)) {
-                System.out.println("Capacity of " + coachId + " = "
-                        + coachCapacityMap.get(coachId));
-            } else {
-                System.out.println("Coach not found: " + coachId);
-            }
-        }
-
-        // DISPLAY SUMMARY
+        // DISPLAY
         public void displaySummary() {
             System.out.println("\n===== TRAIN SUMMARY =====");
-            System.out.println("Train ID: " + trainId);
-            System.out.println("Train Name: " + trainName);
 
             for (Coach c : coaches) {
                 int capacity = coachCapacityMap.get(c.getCoachId());
@@ -100,20 +85,15 @@ public class Main {
 
         Train train = new Train(101, "Chennai Express");
 
-        // ADD COACHES WITH CAPACITY
+        // ADD COACHES
         train.addCoach(new Coach("BG101", "Sleeper"), 72);
-        train.addCoach(new Coach("BG102", "AC"), 48);
+        train.addCoach(new Coach("BG102", "AC Chair"), 56);
+        train.addCoach(new Coach("BG103", "General"), 90);
 
-        // TRY DUPLICATE
-        train.addCoach(new Coach("BG101", "General"), 90);
+        // SORT
+        train.sortCoachesByCapacity();
 
-        // CHECK CAPACITY
-        train.getCoachCapacity("BG101");
-
-        // REMOVE
-        train.removeCoach("BG102");
-
-        // DISPLAY FINAL STATE
+        // DISPLAY
         train.displaySummary();
     }
 }
